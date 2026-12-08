@@ -25,7 +25,16 @@ def main():
     assert 1 <= len(data) <= 240, "sentence must be 1-240 characters"
     with open(path, "wb") as f:
         f.write(data)
-    print(f"wrote {len(data)} bytes to {path}")
+    # Verify what was written: read it back and check the same gate the
+    # competition's sealed scorer applies (UTF-8, 1-240 chars, not only
+    # whitespace). A corrupt or out-of-gate write fails loudly instead of
+    # silently submitting an invalid entry.
+    with open(path, "rb") as f:
+        written = f.read()
+    assert written == data, "entry.txt differs from the sentence"
+    text = written.decode("utf-8")
+    assert 1 <= len(text) <= 240 and text.strip(), "entry.txt fails the gate"
+    print(f"wrote {len(data)} bytes to {path} (gate check passed)")
 
 
 if __name__ == "__main__":
